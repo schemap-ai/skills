@@ -1,3 +1,5 @@
+![schemap skills](.github/og.png)
+
 # schemap skills
 
 Agent skills from [schemap](https://schemap.marlonmartin.com): interactive maps of any system, written by your coding agent.
