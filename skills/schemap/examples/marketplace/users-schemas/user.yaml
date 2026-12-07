@@ -1,0 +1,25 @@
+User:
+  type: object
+  required: [id, email, name, address]
+  properties:
+    id:
+      type: string
+      example: usr_7Hq2
+    email:
+      type: string
+      format: email
+    name:
+      type: string
+      example: Ada Lovelace
+    address:
+      $ref: "#/Address"
+Address:
+  type: object
+  required: [city, country]
+  properties:
+    city:
+      type: string
+      example: Lisbon
+    country:
+      type: string
+      example: PT

@@ -1,0 +1,50 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "graph",
+  "title": "Payments knowledge base",
+  "subtitle": "Who owns what, and where it is written down",
+  "nodes": [
+    { "id": "payments", "type": "topic", "card": { "title": "Payments", "subtitle": "domain" } },
+    { "id": "refunds", "type": "concept", "card": { "title": "Refunds", "subtitle": "money back to a card" } },
+    { "id": "chargebacks", "type": "concept", "card": { "title": "Chargebacks", "subtitle": "bank-initiated" } },
+    { "id": "ledger", "type": "concept", "card": { "title": "Ledger", "subtitle": "double-entry" } },
+    { "id": "runbook", "type": "document", "card": { "title": "Refund runbook", "tag": "Notion" } },
+    { "id": "adr", "type": "document", "card": { "title": "ADR 12: one ledger", "tag": "repo" } },
+    { "id": "finance", "type": "team", "card": { "title": "Finance team" } },
+    { "id": "maya", "type": "person", "card": { "title": "Maya Ortiz", "subtitle": "payments lead" } },
+    { "id": "stripe", "type": "tool", "card": { "title": "Stripe", "subtitle": "processor" } },
+    { "id": "q-fx", "type": "question", "card": { "title": "Refund FX losses?", "tag": "open" } },
+    { "id": "incident", "type": "event", "card": { "title": "Double refund", "subtitle": "March incident" } }
+  ],
+  "edges": [
+    { "id": "p-refunds", "from": "refunds", "to": "payments", "label": "part of" },
+    { "id": "p-cb", "from": "chargebacks", "to": "payments", "label": "part of" },
+    { "id": "p-ledger", "from": "ledger", "to": "payments", "label": "part of" },
+    { "id": "refunds-ledger", "from": "refunds", "to": "ledger", "label": "posts to" },
+    { "id": "cb-ledger", "from": "chargebacks", "to": "ledger", "label": "posts to" },
+    { "id": "runbook-refunds", "from": "runbook", "to": "refunds", "label": "explains" },
+    { "id": "adr-ledger", "from": "adr", "to": "ledger", "label": "decides" },
+    { "id": "finance-payments", "from": "finance", "to": "payments", "label": "owns" },
+    { "id": "maya-finance", "from": "maya", "to": "finance", "label": "leads" },
+    { "id": "maya-runbook", "from": "maya", "to": "runbook", "label": "wrote" },
+    { "id": "refunds-stripe", "from": "refunds", "to": "stripe", "label": "runs on" },
+    { "id": "cb-stripe", "from": "chargebacks", "to": "stripe", "label": "reported by" },
+    { "id": "q-refunds", "from": "q-fx", "to": "refunds", "label": "about", "kind": "async" },
+    { "id": "incident-runbook", "from": "incident", "to": "runbook", "label": "led to", "tone": "error" }
+  ],
+  "outcome": { "status": "success", "label": "Owner, runbook and open questions linked" },
+  "views": [
+    {
+      "id": "refunds",
+      "label": "Refunds",
+      "nodes": ["refunds", "runbook", "ledger", "stripe", "q-fx", "incident", "maya"],
+      "outcome": { "status": "success", "label": "Refunds: policy, owner and runbook found" }
+    },
+    {
+      "id": "people",
+      "label": "People",
+      "nodes": ["finance", "maya", "payments", "runbook"],
+      "outcome": { "status": "success", "label": "Every system has an owner" }
+    }
+  ]
+}

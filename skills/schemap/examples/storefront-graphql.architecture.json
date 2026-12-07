@@ -1,0 +1,63 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Storefront graph",
+  "subtitle": "A GraphQL gateway in front of the catalog, cart and orders services",
+  "direction": "RIGHT",
+  "api": { "spec": "storefront.graphql" },
+  "groups": [{ "id": "backend", "label": "Backend" }],
+  "nodes": [
+    { "id": "web", "type": "client", "card": { "title": "Storefront", "subtitle": "Next.js" } },
+    {
+      "id": "graph",
+      "type": "gateway",
+      "group": "backend",
+      "card": { "title": "Storefront graph", "subtitle": "GraphQL gateway" }
+    },
+    {
+      "id": "catalog",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Catalog", "subtitle": "Go service" }
+    },
+    { "id": "carts", "type": "service", "group": "backend", "card": { "title": "Carts", "subtitle": "Go service" } },
+    { "id": "orders", "type": "service", "group": "backend", "card": { "title": "Orders", "subtitle": "Go service" } },
+    {
+      "id": "events",
+      "type": "queue",
+      "group": "backend",
+      "card": { "title": "order-events", "subtitle": "Kafka topic" }
+    }
+  ],
+  "edges": [
+    { "id": "browse", "from": "web", "to": "graph", "operation": "Query.products", "tone": "main" },
+    { "id": "add", "from": "web", "to": "graph", "operation": "Mutation.addToCart" },
+    { "id": "place", "from": "web", "to": "graph", "operation": "Mutation.placeOrder", "tone": "main" },
+    { "id": "watch", "from": "web", "to": "graph", "operation": "Subscription.orderStatus", "kind": "async" },
+    { "id": "list", "from": "graph", "to": "catalog", "label": "list products" },
+    { "id": "line", "from": "graph", "to": "carts", "label": "add line" },
+    { "id": "create", "from": "graph", "to": "orders", "label": "create order" },
+    { "id": "publish", "from": "orders", "to": "events", "label": "order.status", "kind": "async" },
+    { "id": "stream", "from": "events", "to": "graph", "label": "status changes", "kind": "async" }
+  ],
+  "flows": [
+    {
+      "id": "browse",
+      "label": "Browse a category",
+      "edges": ["browse", "list"],
+      "outcome": { "status": "success", "label": "20 products listed" }
+    },
+    {
+      "id": "add",
+      "label": "Add to cart",
+      "edges": ["add", "line"],
+      "outcome": { "status": "success", "label": "Cart updated" }
+    },
+    {
+      "id": "checkout",
+      "label": "Place an order",
+      "edges": ["place", "create", "publish", "stream", "watch"],
+      "outcome": { "status": "success", "label": "Order placed, status streamed to the page" }
+    }
+  ]
+}

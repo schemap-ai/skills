@@ -1,0 +1,89 @@
+"""
+The storefront's public graph. Web and mobile clients query it; the gateway resolves each field
+from the catalog, cart and orders services.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+scalar DateTime
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+type Money {
+  amount: Int!
+  currency: String!
+}
+
+type Product {
+  id: ID!
+  sku: String!
+  title: String!
+  price: Money!
+  inStock: Boolean!
+}
+
+type CartLine {
+  product: Product!
+  quantity: Int!
+}
+
+type Cart {
+  id: ID!
+  lines: [CartLine!]!
+  total: Money!
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+  total: Money!
+  placedAt: DateTime!
+}
+
+type OrderStatusEvent {
+  orderId: ID!
+  status: OrderStatus!
+  at: DateTime!
+}
+
+input AddToCartInput {
+  cartId: ID!
+  sku: String!
+  quantity: Int! = 1
+}
+
+input PlaceOrderInput {
+  cartId: ID!
+  "A card token from the payment provider; card numbers never reach the graph."
+  paymentToken: String!
+  couponCode: String
+}
+
+type Query {
+  "Products in a category, newest first."
+  products(category: String!, first: Int = 20): [Product!]!
+  "One product by id."
+  product(id: ID!): Product
+  "A cart with its lines and total."
+  cart(id: ID!): Cart
+}
+
+type Mutation {
+  "Adds a product to a cart, or raises its quantity."
+  addToCart(input: AddToCartInput!): Cart!
+  "Charges the cart and places the order."
+  placeOrder(input: PlaceOrderInput!): Order!
+}
+
+type Subscription {
+  "Status changes of one order, as they happen."
+  orderStatus(orderId: ID!): OrderStatusEvent!
+}

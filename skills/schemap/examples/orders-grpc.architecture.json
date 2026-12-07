@@ -1,0 +1,53 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Orders over gRPC",
+  "subtitle": "Checkout places an order; the orders service calls inventory and payments, each with its own .proto",
+  "direction": "RIGHT",
+  "api": {
+    "orders": { "spec": "grpc/orders/v1/orders.proto" },
+    "inventory": { "spec": "grpc/inventory/v1/inventory.proto" },
+    "payments": { "spec": "grpc/payments/v1/payments.proto" }
+  },
+  "groups": [{ "id": "backend", "label": "Backend" }],
+  "nodes": [
+    { "id": "web", "type": "client", "card": { "title": "Storefront", "subtitle": "Next.js" } },
+    { "id": "checkout", "type": "service", "card": { "title": "Checkout API", "subtitle": "Node, REST in, gRPC out" } },
+    { "id": "orders", "type": "service", "group": "backend", "card": { "title": "Orders", "subtitle": "Go, gRPC" } },
+    {
+      "id": "inventory",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Inventory", "subtitle": "Go, gRPC" }
+    },
+    {
+      "id": "payments",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Payments", "subtitle": "Go, gRPC" }
+    },
+    { "id": "db", "type": "database", "group": "backend", "card": { "title": "Orders DB", "subtitle": "Postgres 16" } }
+  ],
+  "edges": [
+    { "id": "submit", "from": "web", "to": "checkout", "label": "POST /checkout", "tone": "main" },
+    { "id": "place", "from": "checkout", "to": "orders", "operation": "OrderService/PlaceOrder", "tone": "main" },
+    { "id": "reserve", "from": "orders", "to": "inventory", "operation": "InventoryService/ReserveStock" },
+    { "id": "authorize", "from": "orders", "to": "payments", "operation": "PaymentService/Authorize" },
+    { "id": "store", "from": "orders", "to": "db", "label": "insert order" },
+    { "id": "watch", "from": "checkout", "to": "orders", "operation": "OrderService/WatchOrder", "kind": "async" }
+  ],
+  "flows": [
+    {
+      "id": "place",
+      "label": "Place an order",
+      "edges": ["submit", "place", "reserve", "authorize", "store"],
+      "outcome": { "status": "success", "label": "Order ord_8Kd2 placed" }
+    },
+    {
+      "id": "watch",
+      "label": "Watch an order",
+      "edges": ["watch"],
+      "outcome": { "status": "success", "label": "Status changes streamed to checkout" }
+    }
+  ]
+}

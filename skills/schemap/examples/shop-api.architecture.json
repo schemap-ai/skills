@@ -1,0 +1,88 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Shop API",
+  "subtitle": "Production checkout, linked to its OpenAPI operations",
+  "direction": "RIGHT",
+  "api": { "spec": "shop-api.openapi.yaml" },
+  "groups": [
+    { "id": "edge", "label": "Edge", "tone": "security" },
+    { "id": "backend", "label": "Backend" },
+    { "id": "async", "label": "Async" }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "type": "client",
+      "card": { "title": "Storefront", "subtitle": "Next.js app" },
+      "trigger": { "label": "Checkout" }
+    },
+    {
+      "id": "gateway",
+      "type": "gateway",
+      "group": "edge",
+      "card": { "title": "API Gateway", "subtitle": "Kong, rate limits" }
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "group": "edge",
+      "card": { "title": "Auth", "subtitle": "OAuth 2, token introspection" }
+    },
+    {
+      "id": "shop",
+      "type": "service",
+      "group": "backend",
+      "card": {
+        "title": "Shop API",
+        "subtitle": "Node, REST v2",
+        "rows": [{ "label": "Spec", "value": "OpenAPI 3.1", "mono": true }, { "label": "Replicas", "value": "6" }]
+      }
+    },
+    { "id": "cache", "type": "cache", "group": "backend", "card": { "title": "Redis", "subtitle": "Carts, sessions" } },
+    {
+      "id": "inventory",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Inventory", "subtitle": "Go service" }
+    },
+    {
+      "id": "payments",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Payments", "subtitle": "Go service" }
+    },
+    { "id": "db", "type": "database", "group": "backend", "card": { "title": "Orders DB", "subtitle": "Postgres 16" } },
+    {
+      "id": "events",
+      "type": "queue",
+      "group": "async",
+      "card": { "title": "order-events", "subtitle": "Kafka topic" }
+    },
+    {
+      "id": "notify",
+      "type": "service",
+      "group": "async",
+      "card": { "title": "Notifications", "subtitle": "Email worker" }
+    },
+    { "id": "fraud", "type": "external", "card": { "title": "Sift", "subtitle": "Fraud scoring" } },
+    { "id": "stripe", "type": "external", "card": { "title": "Stripe", "subtitle": "Card payments" } },
+    { "id": "sendgrid", "type": "external", "card": { "title": "SendGrid", "subtitle": "Transactional email" } }
+  ],
+  "edges": [
+    { "id": "product", "from": "web", "to": "gateway", "operation": "getProduct" },
+    { "id": "order", "from": "web", "to": "gateway", "operation": "createOrder", "tone": "main" },
+    { "id": "introspect", "from": "gateway", "to": "auth", "operation": "introspectToken", "tone": "security" },
+    { "id": "route", "from": "gateway", "to": "shop", "label": "route /v2", "tone": "main" },
+    { "id": "cart", "from": "shop", "to": "cache", "label": "read cart" },
+    { "id": "reserve", "from": "shop", "to": "inventory", "operation": "reserveStock", "tone": "main" },
+    { "id": "authorize", "from": "shop", "to": "payments", "operation": "authorizePayment", "tone": "main" },
+    { "id": "score", "from": "payments", "to": "fraud", "label": "risk score" },
+    { "id": "charge", "from": "payments", "to": "stripe", "label": "hold amount", "tone": "main" },
+    { "id": "store", "from": "shop", "to": "db", "label": "insert order", "tone": "main" },
+    { "id": "publish", "from": "shop", "to": "events", "label": "order.created", "kind": "async" },
+    { "id": "consume", "from": "events", "to": "notify", "label": "order.created", "kind": "async" },
+    { "id": "email", "from": "notify", "to": "sendgrid", "label": "confirmation email", "kind": "async" }
+  ],
+  "outcome": { "status": "success", "label": "Order ord_8Hq2kD placed, payment authorized" }
+}

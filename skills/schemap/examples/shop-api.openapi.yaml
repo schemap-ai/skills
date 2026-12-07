@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: Shop API
+  version: 2.4.0
+servers:
+  - url: https://api.shop.example.com/v2
+paths:
+  /products/{sku}:
+    parameters:
+      - name: sku
+        in: path
+        required: true
+        description: Stock keeping unit, as printed on the product page
+        schema: { type: string, pattern: "^[A-Z]{3}-[0-9]{4}$" }
+        example: BKS-0142
+    get:
+      operationId: getProduct
+      summary: Get a product
+      description: Returns the product with its live price and stock, cached at the edge for 60 seconds.
+      responses:
+        "200":
+          description: The product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+              example:
+                sku: BKS-0142
+                title: Designing Data-Intensive Applications
+                price: { amount: 4299, currency: EUR }
+                inStock: 12
+        "404":
+          description: No product with that SKU
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example: { type: not-found, title: Product BKS-0142 does not exist, status: 404 }
+  /orders:
+    post:
+      operationId: createOrder
+      summary: Place an order
+      description: Reserves stock, authorizes the payment and stores the order. Idempotent per Idempotency-Key.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A UUID per checkout attempt; a retry with the same key returns the first result
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewOrder" }
+            examples:
+              twoBooks:
+                summary: Two books, card payment
+                value:
+                  items:
+                    - { sku: BKS-0142, quantity: 1 }
+                    - { sku: BKS-0077, quantity: 1 }
+                  paymentMethod: pm_card_visa
+      responses:
+        "201":
+          description: Order placed and payment authorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+              example:
+                id: ord_8Hq2kD
+                status: confirmed
+                total: { amount: 7598, currency: EUR }
+                payment: { id: pay_31xQ, status: authorized }
+        "402":
+          description: The card was declined
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example: { type: card-declined, title: Your card was declined, status: 402, detail: insufficient_funds }
+        "409":
+          description: An item went out of stock
+  /auth/introspect:
+    post:
+      operationId: introspectToken
+      summary: Introspect an access token
+      description: The gateway checks every request's bearer token here before routing it. Results are cached for 30 seconds.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+            example: { token: eyJhbGciOiJSUzI1NiJ9.example }
+      responses:
+        "200":
+          description: The token's state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active: { type: boolean }
+                  sub: { type: string }
+                  scope: { type: string }
+                  exp: { type: integer }
+              example: { active: true, sub: usr_7Hq2, scope: "orders:write payments:write", exp: 1773484200 }
+        "401":
+          description: The token is expired or revoked
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /inventory/reservations:
+    post:
+      operationId: reserveStock
+      summary: Reserve stock
+      description: Holds the items for 15 minutes while the payment is authorized. Released on failure or timeout.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+          example: 9b2f6c1e-4a7d-4f0a-9c1b-2d3e4f5a6b7c
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [sku, quantity]
+                    properties:
+                      sku: { type: string }
+                      quantity: { type: integer, minimum: 1 }
+            example:
+              items:
+                - { sku: BKS-0142, quantity: 1 }
+                - { sku: BKS-0077, quantity: 1 }
+      responses:
+        "201":
+          description: Stock held
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  expiresAt: { type: string, format: date-time }
+              example: { id: rsv_42Lk, expiresAt: "2026-03-14T09:45:00Z" }
+        "409":
+          description: Not enough stock for an item
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example: { type: out-of-stock, title: BKS-0077 is out of stock, status: 409 }
+  /payments/authorize:
+    post:
+      operationId: authorizePayment
+      summary: Authorize a payment
+      description: Holds the amount on the customer's card through Stripe. Captured when the order ships.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId, amount, paymentMethod]
+              properties:
+                orderId: { type: string }
+                amount: { $ref: "#/components/schemas/Money" }
+                paymentMethod: { type: string }
+            example: { orderId: ord_8Hq2kD, amount: { amount: 7598, currency: EUR }, paymentMethod: pm_card_visa }
+      responses:
+        "200":
+          description: Authorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  status: { type: string, enum: [authorized, requires_action] }
+              example: { id: pay_31xQ, status: authorized }
+        "402":
+          description: Declined by the card issuer
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+components:
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, description: Minor units, e.g. cents }
+        currency: { type: string, enum: [EUR, USD, GBP] }
+    Product:
+      type: object
+      properties:
+        sku: { type: string }
+        title: { type: string }
+        price: { $ref: "#/components/schemas/Money" }
+        inStock: { type: integer }
+    NewOrder:
+      type: object
+      required: [items, paymentMethod]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [sku, quantity]
+            properties:
+              sku: { type: string }
+              quantity: { type: integer, minimum: 1 }
+        paymentMethod: { type: string }
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [confirmed, pending, cancelled] }
+        total: { $ref: "#/components/schemas/Money" }
+        payment:
+          type: object
+          properties:
+            id: { type: string }
+            status: { type: string }
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

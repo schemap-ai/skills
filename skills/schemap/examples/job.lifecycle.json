@@ -1,0 +1,27 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "lifecycle",
+  "title": "Background job",
+  "subtitle": "States of one queued job",
+  "lanes": [{ "id": "main", "label": "Normal" }, { "id": "fail", "label": "Failure", "tone": "exception" }],
+  "nodes": [
+    { "id": "queued", "type": "start", "lane": "main", "card": { "title": "Queued" } },
+    {
+      "id": "running",
+      "type": "active",
+      "lane": "main",
+      "card": { "title": "Running", "subtitle": "worker holds lease" }
+    },
+    { "id": "done", "type": "success", "lane": "main", "card": { "title": "Succeeded" } },
+    { "id": "retry", "type": "waiting", "lane": "fail", "card": { "title": "Retry wait", "subtitle": "exp. backoff" } },
+    { "id": "dead", "type": "failure", "lane": "fail", "card": { "title": "Dead", "tag": "after 5 tries" } }
+  ],
+  "edges": [
+    { "id": "t1", "from": "queued", "to": "running", "label": "lease", "tone": "main" },
+    { "id": "t2", "from": "running", "to": "done", "label": "ok", "tone": "main" },
+    { "id": "t3", "from": "running", "to": "retry", "label": "error", "tone": "error" },
+    { "id": "t4", "from": "retry", "to": "queued", "label": "timer", "kind": "return" },
+    { "id": "t5", "from": "retry", "to": "dead", "label": "max tries", "tone": "error" }
+  ],
+  "outcome": { "status": "warning", "label": "Retries exhausted: job moved to dead letters" }
+}

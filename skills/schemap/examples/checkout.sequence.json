@@ -1,0 +1,28 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "sequence",
+  "title": "Checkout request",
+  "subtitle": "Cache miss, then async payment",
+  "phases": [
+    { "id": "read", "label": "Read cart", "edges": ["m1", "m2", "m3", "m4"] },
+    { "id": "pay", "label": "Pay", "edges": ["m5", "m6", "m7", "m8"] }
+  ],
+  "nodes": [
+    { "id": "browser", "type": "client", "card": { "title": "Browser" } },
+    { "id": "api", "type": "service", "card": { "title": "shop-api" } },
+    { "id": "cache", "type": "cache", "card": { "title": "Redis" } },
+    { "id": "db", "type": "database", "card": { "title": "Postgres" } },
+    { "id": "stripe", "type": "external", "card": { "title": "Stripe" } }
+  ],
+  "edges": [
+    { "id": "m1", "from": "browser", "to": "api", "label": "POST /checkout", "tone": "main" },
+    { "id": "m2", "from": "api", "to": "cache", "label": "GET cart" },
+    { "id": "m3", "from": "api", "to": "db", "label": "SELECT cart", "tone": "main" },
+    { "id": "m4", "from": "db", "to": "api", "label": "rows", "kind": "return" },
+    { "id": "m5", "from": "api", "to": "api", "label": "price + tax" },
+    { "id": "m6", "from": "api", "to": "stripe", "label": "create intent", "tone": "main" },
+    { "id": "m7", "from": "stripe", "to": "api", "label": "client secret", "kind": "return" },
+    { "id": "m8", "from": "api", "to": "browser", "label": "202 Accepted", "kind": "return", "tone": "main" }
+  ],
+  "outcome": { "status": "success", "label": "Checkout accepted, awaiting card confirmation" }
+}

@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package common.v1;
+
+// An amount in a currency, as google.type.Money: whole units plus nanos.
+message Money {
+  string currency_code = 1;
+  int64 units = 2;
+  int32 nanos = 3;
+}

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package payments.v1;
+
+import "common/v1/money.proto";
+
+service PaymentService {
+  // Authorizes the amount on the card; captured when the order ships.
+  rpc Authorize(AuthorizeRequest) returns (AuthorizeResponse);
+}
+
+message AuthorizeRequest {
+  string order_id = 1;
+  common.v1.Money amount = 2;
+  string payment_token = 3;
+}
+
+message AuthorizeResponse {
+  string authorization_id = 1;
+  oneof outcome {
+    Approved approved = 2;
+    Declined declined = 3;
+  }
+}
+
+message Approved {
+  string network_reference = 1;
+}
+
+message Declined {
+  string reason = 1;
+}

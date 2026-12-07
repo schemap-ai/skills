@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: Users API
+  version: 4.2.0
+servers:
+  - url: https://{region}.users.market.example.com/v4
+    variables:
+      region:
+        default: eu
+        enum: [eu, us]
+security:
+  - bearer: []
+paths:
+  /users/{userId}:
+    $ref: ./users-schemas/paths.yaml#/user
+  /users/me:
+    get:
+      operationId: getMe
+      summary: The signed-in user
+      responses:
+        "200":
+          description: The user
+          content:
+            application/json:
+              schema:
+                $ref: ./users-schemas/user.yaml#/User
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer

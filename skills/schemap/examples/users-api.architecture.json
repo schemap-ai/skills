@@ -1,0 +1,57 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Users API",
+  "subtitle": "One trigger per operation: create, get, update and delete a user",
+  "direction": "RIGHT",
+  "api": { "spec": "users-api.openapi.yaml" },
+  "groups": [{ "id": "platform", "label": "Platform" }],
+  "nodes": [
+    { "id": "admin", "type": "client", "card": { "title": "Admin console", "subtitle": "React" } },
+    {
+      "id": "api",
+      "type": "service",
+      "group": "platform",
+      "card": { "title": "Users API", "subtitle": "OpenAPI 3.1" }
+    },
+    { "id": "cache", "type": "cache", "group": "platform", "card": { "title": "User cache", "subtitle": "Redis" } },
+    { "id": "db", "type": "database", "group": "platform", "card": { "title": "Users DB", "subtitle": "Postgres 16" } },
+    { "id": "bus", "type": "queue", "group": "platform", "card": { "title": "Events", "subtitle": "Kafka" } }
+  ],
+  "edges": [
+    { "id": "post", "from": "admin", "to": "api", "operation": "createUser", "tone": "main" },
+    { "id": "fetch", "from": "admin", "to": "api", "operation": "getUser" },
+    { "id": "patch", "from": "admin", "to": "api", "operation": "updateUser" },
+    { "id": "del", "from": "admin", "to": "api", "operation": "deleteUser", "tone": "error" },
+    { "id": "read", "from": "api", "to": "cache", "label": "read through" },
+    { "id": "write", "from": "api", "to": "db", "label": "insert, update or delete row" },
+    { "id": "evict", "from": "api", "to": "cache", "label": "evict", "kind": "async" },
+    { "id": "publish", "from": "api", "to": "bus", "label": "user.created, user.deleted", "kind": "async" }
+  ],
+  "flows": [
+    {
+      "id": "create",
+      "label": "Create user",
+      "edges": ["post", "write", "publish"],
+      "outcome": { "status": "success", "label": "User usr_7Hq2 created" }
+    },
+    {
+      "id": "get",
+      "label": "Get user",
+      "edges": ["fetch", "read"],
+      "outcome": { "status": "success", "label": "User served from cache" }
+    },
+    {
+      "id": "update",
+      "label": "Update user",
+      "edges": ["patch", "write", "evict"],
+      "outcome": { "status": "success", "label": "User renamed, cache evicted" }
+    },
+    {
+      "id": "delete",
+      "label": "Delete user",
+      "edges": ["del", "write", "evict", "publish"],
+      "outcome": { "status": "warning", "label": "User usr_7Hq2 deleted" }
+    }
+  ]
+}

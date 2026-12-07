@@ -1,0 +1,36 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Marketplace",
+  "subtitle": "Three services, three specs: OpenAPI 3.1 split over files, Swagger 2.0, and one without operationIds",
+  "api": {
+    "users": { "spec": "marketplace/users.openapi.yaml" },
+    "inventory": { "spec": "marketplace/inventory.swagger.json" },
+    "orders": { "spec": "marketplace/orders.openapi.yaml" }
+  },
+  "nodes": [
+    { "id": "web", "type": "client", "card": { "title": "Web app", "subtitle": "React" } },
+    {
+      "id": "orders",
+      "type": "service",
+      "group": "platform",
+      "card": { "title": "Orders", "subtitle": "OpenAPI 3.0" }
+    },
+    { "id": "users", "type": "service", "group": "platform", "card": { "title": "Users", "subtitle": "OpenAPI 3.1" } },
+    {
+      "id": "inventory",
+      "type": "service",
+      "group": "platform",
+      "card": { "title": "Inventory", "subtitle": "Swagger 2.0" }
+    }
+  ],
+  "groups": [{ "id": "platform", "label": "Platform" }],
+  "edges": [
+    { "id": "me", "from": "web", "to": "users", "operation": "users#getMe" },
+    { "id": "place", "from": "web", "to": "orders", "operation": "orders#POST /orders", "tone": "main" },
+    { "id": "buyer", "from": "orders", "to": "users", "operation": "users#getUser" },
+    { "id": "stock", "from": "orders", "to": "inventory", "operation": "inventory#getStock" },
+    { "id": "hold", "from": "orders", "to": "inventory", "operation": "inventory#reserveStock", "tone": "main" }
+  ],
+  "outcome": { "status": "success", "label": "Order placed, stock held" }
+}

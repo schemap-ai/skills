@@ -1,0 +1,110 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Bookshop",
+  "subtitle": "Storefront, API and data tier",
+  "groups": [
+    { "id": "edge", "label": "Edge", "tone": "security" },
+    { "id": "core", "label": "Core services" },
+    { "id": "data", "label": "Data tier" }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "type": "client",
+      "card": { "title": "Storefront", "subtitle": "Next.js app", "rows": [{ "label": "Hosting", "value": "Vercel" }] }
+    },
+    { "id": "cdn", "type": "gateway", "group": "edge", "card": { "title": "CDN + WAF", "subtitle": "Cloudflare" } },
+    {
+      "id": "auth",
+      "type": "security",
+      "group": "edge",
+      "card": {
+        "title": "Auth",
+        "subtitle": "OIDC sessions",
+        "rows": [{ "label": "Token TTL", "value": "15 min", "mono": true }]
+      }
+    },
+    {
+      "id": "api",
+      "type": "service",
+      "group": "core",
+      "card": {
+        "title": "shop-api",
+        "subtitle": "REST API",
+        "rows": [{ "label": "Runtime", "value": "Node 22" }, { "label": "Port", "value": "8080", "mono": true }],
+        "stats": [
+          { "value": "120", "label": "req/s" },
+          { "value": "38ms", "label": "p95" },
+          { "value": "99.9%", "label": "uptime" }
+        ]
+      },
+      "description": "The only service the storefront talks to. Owns orders and the catalogue.",
+      "evidence": [{ "file": "services/api/src/server.ts", "line": 12, "note": "HTTP entry point" }]
+    },
+    {
+      "id": "worker",
+      "type": "service",
+      "group": "core",
+      "card": { "title": "order-worker", "subtitle": "Background jobs" }
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "group": "data",
+      "card": {
+        "title": "Orders DB",
+        "subtitle": "PostgreSQL 16",
+        "rows": [{ "label": "Tables", "value": "orders, items" }]
+      }
+    },
+    { "id": "cache", "type": "cache", "group": "data", "card": { "title": "Cache", "subtitle": "Redis" } },
+    { "id": "queue", "type": "queue", "group": "data", "card": { "title": "Order events", "subtitle": "SQS" } },
+    {
+      "id": "stripe",
+      "type": "external",
+      "card": {
+        "title": "Stripe",
+        "subtitle": "Payments",
+        "link": { "label": "API docs", "href": "https://docs.stripe.com/api" }
+      }
+    }
+  ],
+  "edges": [
+    { "id": "web-cdn", "from": "web", "to": "cdn", "tone": "main" },
+    { "id": "cdn-auth", "from": "cdn", "to": "auth", "label": "verify", "tone": "security" },
+    { "id": "cdn-api", "from": "cdn", "to": "api", "tone": "main" },
+    { "id": "api-cache", "from": "api", "to": "cache", "label": "read-through" },
+    { "id": "api-db", "from": "api", "to": "db", "tone": "main" },
+    { "id": "api-queue", "from": "api", "to": "queue", "kind": "async", "label": "order.placed" },
+    { "id": "queue-worker", "from": "queue", "to": "worker", "kind": "async" },
+    { "id": "worker-stripe", "from": "worker", "to": "stripe", "label": "charge" },
+    { "id": "stripe-worker", "from": "stripe", "to": "worker", "kind": "return", "label": "webhook" },
+    { "id": "worker-db", "from": "worker", "to": "db" }
+  ],
+  "outcome": { "status": "success", "label": "Order paid and saved" },
+  "views": [
+    {
+      "id": "checkout",
+      "label": "Checkout path",
+      "caption": "From the storefront to a stored, charged order",
+      "nodes": ["web", "cdn", "api", "db", "queue", "worker", "stripe"],
+      "outcome": { "status": "success", "label": "Order placed, payment confirmed by webhook" }
+    },
+    {
+      "id": "state",
+      "label": "State",
+      "nodes": ["db", "cache", "queue"],
+      "outcome": { "status": "success", "label": "Order state stored in Postgres" }
+    }
+  ],
+  "notes": [
+    {
+      "title": "Takeaways",
+      "items": [
+        "Every write goes through shop-api.",
+        "Payments are asynchronous: the worker charges Stripe after the order is stored."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+user:
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: usr_7Hq2
+  get:
+    operationId: getUser
+    summary: Look up a user
+    responses:
+      "200":
+        description: The user
+        content:
+          application/json:
+            schema:
+              $ref: ./user.yaml#/User
+      "404":
+        description: No such user

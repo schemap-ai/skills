@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 2.0.0
+servers:
+  - url: https://orders.market.example.com
+paths:
+  /orders:
+    post:
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, lines]
+              properties:
+                userId:
+                  type: string
+                  example: usr_7Hq2
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sku:
+                        type: string
+                        example: BKS-0142
+                      quantity:
+                        type: integer
+                        example: 1
+      responses:
+        "201":
+          description: Placed
+          content:
+            application/json:
+              example:
+                id: ord_42
+                status: placed

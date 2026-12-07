@@ -1,0 +1,48 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "dataflow",
+  "title": "Clickstream pipeline",
+  "subtitle": "Browser events to the warehouse",
+  "groups": [{ "id": "ingest", "label": "Ingest" }, { "id": "warehouse", "label": "Warehouse" }],
+  "nodes": [
+    { "id": "sdk", "type": "client", "card": { "title": "Tracking SDK", "subtitle": "Browser" } },
+    {
+      "id": "collector",
+      "type": "gateway",
+      "group": "ingest",
+      "card": { "title": "Collector", "subtitle": "HTTP ingest" }
+    },
+    {
+      "id": "kafka",
+      "type": "queue",
+      "group": "ingest",
+      "card": {
+        "title": "events.raw",
+        "subtitle": "Kafka topic",
+        "rows": [{ "label": "Retention", "value": "7 days" }]
+      }
+    },
+    {
+      "id": "enrich",
+      "type": "service",
+      "card": { "title": "Enricher", "subtitle": "Flink job", "rows": [{ "label": "Adds", "value": "geo, session" }] }
+    },
+    { "id": "dlq", "type": "queue", "card": { "title": "events.dlq", "subtitle": "Dead letters" } },
+    {
+      "id": "lake",
+      "type": "storage",
+      "group": "warehouse",
+      "card": { "title": "Raw lake", "subtitle": "S3, Parquet" }
+    },
+    { "id": "dwh", "type": "database", "group": "warehouse", "card": { "title": "Warehouse", "subtitle": "BigQuery" } }
+  ],
+  "edges": [
+    { "id": "e1", "from": "sdk", "to": "collector", "label": "batch", "tone": "main" },
+    { "id": "e2", "from": "collector", "to": "kafka", "tone": "main" },
+    { "id": "e3", "from": "kafka", "to": "enrich", "kind": "async", "tone": "main" },
+    { "id": "e4", "from": "enrich", "to": "dlq", "label": "invalid", "tone": "error" },
+    { "id": "e5", "from": "enrich", "to": "lake", "label": "hourly" },
+    { "id": "e6", "from": "lake", "to": "dwh", "label": "load", "tone": "main" }
+  ],
+  "outcome": { "status": "success", "label": "Events loaded into the warehouse" }
+}

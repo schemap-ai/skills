@@ -1,0 +1,40 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "mindmap",
+  "title": "Engineering onboarding",
+  "subtitle": "Everything a new engineer needs in week one",
+  "nodes": [
+    { "id": "onboarding", "type": "topic", "card": { "title": "Onboarding", "subtitle": "week one" } },
+    { "id": "setup", "type": "concept", "card": { "title": "Setup" } },
+    { "id": "laptop", "type": "tool", "card": { "title": "Laptop", "subtitle": "MDM enrol" } },
+    { "id": "access", "type": "tool", "card": { "title": "Access", "subtitle": "SSO, VPN, GitHub" } },
+    { "id": "devenv", "type": "document", "card": { "title": "Dev environment", "tag": "README" } },
+    { "id": "codebase", "type": "concept", "card": { "title": "Codebase" } },
+    { "id": "arch", "type": "document", "card": { "title": "Architecture map", "tag": "schemap" } },
+    { "id": "first-pr", "type": "event", "card": { "title": "First PR", "subtitle": "a good-first-issue" } },
+    { "id": "people", "type": "concept", "card": { "title": "People" } },
+    { "id": "buddy", "type": "person", "card": { "title": "Your buddy", "subtitle": "daily check-in" } },
+    { "id": "team", "type": "team", "card": { "title": "Platform team" } },
+    { "id": "practices", "type": "concept", "card": { "title": "How we work" } },
+    { "id": "reviews", "type": "document", "card": { "title": "Code review guide" } },
+    { "id": "oncall", "type": "event", "card": { "title": "On-call shadow", "subtitle": "week four" } },
+    { "id": "questions", "type": "question", "card": { "title": "Questions?", "subtitle": "#eng-help" } }
+  ],
+  "edges": [
+    { "id": "e-setup", "from": "onboarding", "to": "setup" },
+    { "id": "e-laptop", "from": "setup", "to": "laptop" },
+    { "id": "e-access", "from": "setup", "to": "access" },
+    { "id": "e-devenv", "from": "setup", "to": "devenv" },
+    { "id": "e-codebase", "from": "onboarding", "to": "codebase" },
+    { "id": "e-arch", "from": "codebase", "to": "arch" },
+    { "id": "e-first-pr", "from": "codebase", "to": "first-pr" },
+    { "id": "e-people", "from": "onboarding", "to": "people" },
+    { "id": "e-buddy", "from": "people", "to": "buddy" },
+    { "id": "e-team", "from": "people", "to": "team" },
+    { "id": "e-practices", "from": "onboarding", "to": "practices" },
+    { "id": "e-reviews", "from": "practices", "to": "reviews" },
+    { "id": "e-oncall", "from": "practices", "to": "oncall" },
+    { "id": "e-questions", "from": "onboarding", "to": "questions" }
+  ],
+  "outcome": { "status": "success", "label": "Week one plan ready" }
+}

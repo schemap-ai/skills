@@ -1,0 +1,66 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Inventory API", "version": "1.9.3" },
+  "host": "inventory.market.example.com",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/stock/{sku}": {
+      "get": {
+        "operationId": "getStock",
+        "summary": "Stock left for a SKU",
+        "parameters": [{ "name": "sku", "in": "path", "required": true, "type": "string", "x-example": "BKS-0142" }],
+        "responses": {
+          "200": {
+            "description": "Stock level",
+            "schema": { "$ref": "#/definitions/Stock" },
+            "examples": { "application/json": { "sku": "BKS-0142", "available": 12, "warehouse": "LIS-1" } }
+          }
+        }
+      }
+    },
+    "/reservations": {
+      "post": {
+        "operationId": "reserveStock",
+        "summary": "Hold stock for an order",
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Reservation" } }
+        ],
+        "responses": {
+          "201": { "description": "Held for 15 minutes", "schema": { "$ref": "#/definitions/Reservation" } },
+          "409": { "description": "Not enough stock" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Stock": {
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string" },
+        "available": { "type": "integer" },
+        "warehouse": { "type": "string" }
+      }
+    },
+    "Reservation": {
+      "type": "object",
+      "required": ["orderId", "lines"],
+      "properties": {
+        "orderId": { "type": "string", "example": "ord_42" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["sku", "quantity"],
+            "properties": {
+              "sku": { "type": "string", "example": "BKS-0142" },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

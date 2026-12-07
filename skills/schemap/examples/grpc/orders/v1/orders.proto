@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package orders.v1;
+
+import "common/v1/money.proto";
+import "google/protobuf/timestamp.proto";
+
+// Places orders and reports their progress.
+service OrderService {
+  // Reserves the stock, authorizes the payment and stores the order.
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+  // One order by id.
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  // Status changes of one order, streamed as they happen.
+  rpc WatchOrder(WatchOrderRequest) returns (stream OrderEvent);
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_PAID = 2;
+  ORDER_STATUS_SHIPPED = 3;
+  ORDER_STATUS_CANCELLED = 4;
+}
+
+message LineItem {
+  string sku = 1;
+  int32 quantity = 2;
+  common.v1.Money unit_price = 3;
+}
+
+message PlaceOrderRequest {
+  // Retries with the same key place the order once.
+  string idempotency_key = 1;
+  string customer_id = 2;
+  repeated LineItem items = 3;
+  // A card token from the payment provider.
+  string payment_token = 4;
+}
+
+message PlaceOrderResponse {
+  Order order = 1;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message WatchOrderRequest {
+  string order_id = 1;
+}
+
+message Order {
+  string order_id = 1;
+  OrderStatus status = 2;
+  repeated LineItem items = 3;
+  common.v1.Money total = 4;
+  google.protobuf.Timestamp placed_at = 5;
+}
+
+message OrderEvent {
+  string order_id = 1;
+  OrderStatus status = 2;
+  google.protobuf.Timestamp at = 3;
+}

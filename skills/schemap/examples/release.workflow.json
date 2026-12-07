@@ -1,0 +1,44 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "workflow",
+  "title": "Release process",
+  "lanes": [
+    { "id": "dev", "label": "Developer" },
+    { "id": "ci", "label": "CI" },
+    { "id": "lead", "label": "Release lead" },
+    { "id": "ops", "label": "On-call", "tone": "exception" }
+  ],
+  "phases": [
+    { "id": "build", "label": "Build", "nodes": ["pr", "test", "review"] },
+    { "id": "ship", "label": "Ship", "nodes": ["approve", "deploy", "verify"] }
+  ],
+  "nodes": [
+    { "id": "pr", "type": "client", "lane": "dev", "card": { "title": "Open PR", "subtitle": "main branch" } },
+    { "id": "test", "type": "service", "lane": "ci", "card": { "title": "Run tests", "subtitle": "unit + e2e" } },
+    { "id": "review", "type": "client", "lane": "dev", "card": { "title": "Code review", "tag": "2 approvals" } },
+    {
+      "id": "approve",
+      "type": "security",
+      "lane": "lead",
+      "card": { "title": "Approve release", "tag": "human gate" }
+    },
+    { "id": "deploy", "type": "service", "lane": "ci", "card": { "title": "Deploy", "subtitle": "canary 10%" } },
+    { "id": "verify", "type": "service", "lane": "ci", "card": { "title": "Verify", "subtitle": "error budget" } },
+    {
+      "id": "rollback",
+      "type": "service",
+      "lane": "ops",
+      "card": { "title": "Roll back", "subtitle": "previous image" }
+    }
+  ],
+  "edges": [
+    { "id": "a", "from": "pr", "to": "test", "tone": "main" },
+    { "id": "b", "from": "test", "to": "review", "tone": "main" },
+    { "id": "b2", "from": "test", "to": "pr", "kind": "return", "label": "fails", "tone": "error" },
+    { "id": "c", "from": "review", "to": "approve", "tone": "main" },
+    { "id": "d", "from": "approve", "to": "deploy", "tone": "main" },
+    { "id": "e", "from": "deploy", "to": "verify", "tone": "main" },
+    { "id": "f", "from": "verify", "to": "rollback", "label": "alerts", "tone": "error" }
+  ],
+  "outcome": { "status": "warning", "label": "Alerts fired: rolled back to the last release" }
+}

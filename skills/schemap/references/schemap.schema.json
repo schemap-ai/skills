@@ -1,0 +1,902 @@
+{
+  "$id": "https://unpkg.com/@schemap/cli/dist/schemap.schema.json",
+  "title": "schemap map",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "architecture",
+        "dataflow",
+        "workflow",
+        "lifecycle",
+        "sequence",
+        "graph",
+        "mindmap"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "density": {
+      "type": "string",
+      "const": "compact"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "RIGHT",
+        "DOWN"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "tone": {
+            "type": "string",
+            "const": "security"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tone": {
+            "type": "string",
+            "const": "exception"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+              "description": "Stable identifier. Rename via card.title, never by changing the id."
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+              "description": "Stable identifier. Rename via card.title, never by changing the id."
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nodes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "client",
+              "gateway",
+              "service",
+              "database",
+              "cache",
+              "queue",
+              "storage",
+              "external",
+              "security",
+              "start",
+              "active",
+              "waiting",
+              "decision",
+              "success",
+              "failure",
+              "neutral",
+              "topic",
+              "concept",
+              "idea",
+              "document",
+              "person",
+              "team",
+              "tool",
+              "question",
+              "event"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "lane": {
+            "description": "workflow and lifecycle: the lane the node sits in",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tag": {
+                "description": "Compact cards: a short pill such as \"human gate\"",
+                "type": "string",
+                "minLength": 1
+              },
+              "rows": {
+                "description": "Full cards only",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "mono": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "stats": {
+                "description": "Full cards only",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "link": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "href": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "label",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Repo-relative path"
+                },
+                "line": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "description": "Where a node comes from in the codebase"
+            }
+          },
+          "trigger": {
+            "description": "A trigger button before the card that plays the flow from this node. Without any, architecture, dataflow and workflow maps get one on every node where the flow starts",
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": true
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sync",
+              "async",
+              "return"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "main",
+              "security",
+              "error"
+            ]
+          },
+          "operation": {
+            "description": "The API operation this edge calls: its OpenAPI operationId, or \"METHOD /path\" when it has none; for a GraphQL spec, the root field (\"Mutation.placeOrder\", or \"placeOrder\" when only one root has it); for a .proto, the method (\"OrderService/PlaceOrder\"). With several specs, prefix the spec name: \"users#getUser\". Its label defaults to METHOD /path (GraphQL: \"mutation placeOrder\")",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nodes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+              "description": "Stable identifier. Rename via card.title, never by changing the id."
+            }
+          },
+          "outcome": {
+            "description": "How this view's flow ends; over the map's outcome",
+            "type": "object",
+            "properties": {
+              "status": {
+                "description": "green, amber or red; left out, red when the last edge to arrive has the error tone, else green",
+                "type": "string",
+                "enum": [
+                  "success",
+                  "warning",
+                  "error"
+                ]
+              },
+              "label": {
+                "description": "the closing toast's text, e.g. \"Order placed\"",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "nodes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "flows": {
+      "description": "Named flows, e.g. one per API operation. Each gets its own trigger button at the node its first edge leaves from and plays only its edges",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Stable identifier. Rename via card.title, never by changing the id."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "The trigger label, e.g. \"Create user\""
+          },
+          "edges": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+              "description": "Stable identifier. Rename via card.title, never by changing the id."
+            },
+            "description": "The edges this flow plays, one after another, in this order"
+          },
+          "outcome": {
+            "description": "How this flow ends; over the map's outcome",
+            "type": "object",
+            "properties": {
+              "status": {
+                "description": "green, amber or red; left out, red when the last edge to arrive has the error tone, else green",
+                "type": "string",
+                "enum": [
+                  "success",
+                  "warning",
+                  "error"
+                ]
+              },
+              "label": {
+                "description": "the closing toast's text, e.g. \"Order placed\"",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "green, amber or red; left out, red when the last edge to arrive has the error tone, else green",
+          "type": "string",
+          "enum": [
+            "success",
+            "warning",
+            "error"
+          ]
+        },
+        "label": {
+          "description": "the closing toast's text, e.g. \"Order placed\"",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "How the played flow ends: the toast shown once playback reaches the end"
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "Open in this mode; the default is light",
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "colors": {
+          "description": "Colours for both modes",
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "edge": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "security": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "group": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "dot": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "blue": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "violet": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "teal": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "amber": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "red": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "orange": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "lime": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "slate": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "rose": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "green": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "light": {
+          "description": "Light mode only, over colors",
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "edge": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "security": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "group": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "dot": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "blue": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "violet": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "teal": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "amber": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "red": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "orange": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "lime": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "slate": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "rose": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "green": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dark": {
+          "description": "Dark mode only, over colors",
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "edge": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "security": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "group": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "dot": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "blue": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "violet": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "teal": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "amber": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "red": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "orange": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "lime": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "slate": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "rose": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            },
+            "green": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\\([^;{}<>]*\\)|[a-zA-Z]+)$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optional palette. Set it only when the user asks for their own colours; omitted keys keep the defaults."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "api": {
+      "description": "The API spec (OpenAPI, GraphQL or .proto), or several by name, that the edges' operations come from",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON) or a .proto file (with its imports), relative to map.json"
+            }
+          },
+          "required": [
+            "spec"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "spec": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON) or a .proto file (with its imports), relative to map.json"
+              }
+            },
+            "required": [
+              "spec"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Several specs by name, e.g. { \"users\": { \"spec\": \"users.yaml\" } }; edges name \"users#getUser\""
+        }
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "title",
+    "nodes",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "description": "A schemap map: typed nodes and edges, laid out and rendered by schemap. No coordinates or styling."
+}

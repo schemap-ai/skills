@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package inventory.v1;
+
+import "google/protobuf/duration.proto";
+
+service InventoryService {
+  // Holds stock for an order until it is paid or the hold expires.
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+}
+
+message ReserveStockRequest {
+  string order_id = 1;
+  map<string, int32> quantities = 2;
+  google.protobuf.Duration hold_for = 3;
+}
+
+message ReserveStockResponse {
+  string reservation_id = 1;
+  repeated string short_skus = 2;
+}
