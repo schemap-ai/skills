@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Trip planner",
+  "description": "Plans trips: routes, stays and a day-by-day itinerary within a budget.",
+  "url": "https://planner.example.com/a2a",
+  "version": "1.2.0",
+  "capabilities": { "streaming": true, "pushNotifications": true },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "create-plan",
+      "name": "Create a plan",
+      "description": "Turns a trip request into a day-by-day itinerary with stays and a cost estimate.",
+      "tags": ["travel", "planning"],
+      "examples": ["Three days in Lisbon in May for two, under 900 EUR"]
+    },
+    {
+      "id": "revise-plan",
+      "name": "Revise a plan",
+      "description": "Changes an existing plan: a day, a stay or the budget.",
+      "tags": ["travel"],
+      "examples": ["Swap day 2 for a day trip to Sintra"]
+    }
+  ]
+}

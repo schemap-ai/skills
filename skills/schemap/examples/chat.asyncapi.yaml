@@ -1,0 +1,97 @@
+asyncapi: 3.0.0
+info:
+  title: Chat
+  version: 2.1.0
+  description: Rooms over a WebSocket, and a server-sent feed of presence changes.
+defaultContentType: application/json
+servers:
+  realtime:
+    host: chat.example.com
+    pathname: /v2
+    protocol: wss
+  feed:
+    host: chat.example.com
+    pathname: /v2/events
+    protocol: sse
+channels:
+  room:
+    address: /rooms/{roomId}
+    servers:
+      - $ref: "#/servers/realtime"
+    parameters:
+      roomId:
+        description: The room, by slug
+        examples: [general]
+    messages:
+      PostMessage:
+        $ref: "#/components/messages/PostMessage"
+      MessagePosted:
+        $ref: "#/components/messages/MessagePosted"
+  presence:
+    address: /presence
+    servers:
+      - $ref: "#/servers/feed"
+    messages:
+      PresenceChanged:
+        $ref: "#/components/messages/PresenceChanged"
+operations:
+  postMessage:
+    action: receive
+    summary: A client posts a message to a room.
+    channel:
+      $ref: "#/channels/room"
+    messages:
+      - $ref: "#/channels/room/messages/PostMessage"
+  messagePosted:
+    action: send
+    summary: The server fans a posted message out to everyone in the room.
+    channel:
+      $ref: "#/channels/room"
+    messages:
+      - $ref: "#/channels/room/messages/MessagePosted"
+  presenceChanged:
+    action: send
+    summary: Who came online or went away.
+    channel:
+      $ref: "#/channels/presence"
+components:
+  messages:
+    PostMessage:
+      name: PostMessage
+      summary: A message a client sends
+      payload:
+        type: object
+        required: [text, clientId]
+        properties:
+          text: { type: string, maxLength: 4000 }
+          clientId: { type: string, description: Lets the client match the echo to its draft }
+      examples:
+        - payload: { text: Standup moved to 10:30, clientId: c_91f2 }
+    MessagePosted:
+      name: MessagePosted
+      summary: A message as everyone in the room gets it
+      payload:
+        type: object
+        required: [id, roomId, author, text, at]
+        properties:
+          id: { type: string }
+          roomId: { type: string }
+          author: { type: string }
+          text: { type: string }
+          at: { type: string, format: date-time }
+      examples:
+        - payload:
+            id: msg_4Hq7
+            roomId: general
+            author: ada
+            text: Standup moved to 10:30
+            at: "2026-03-14T09:30:00Z"
+    PresenceChanged:
+      name: PresenceChanged
+      contentType: text/event-stream
+      payload:
+        type: object
+        required: [user, status]
+        properties:
+          user: { type: string }
+          status: { type: string, enum: [online, away, offline] }

@@ -385,10 +385,65 @@
             ]
           },
           "operation": {
-            "description": "The API operation this edge calls: its OpenAPI operationId, or \"METHOD /path\" when it has none; for a GraphQL spec, the root field (\"Mutation.placeOrder\", or \"placeOrder\" when only one root has it); for a .proto, the method (\"OrderService/PlaceOrder\"). With several specs, prefix the spec name: \"users#getUser\". Its label defaults to METHOD /path (GraphQL: \"mutation placeOrder\")",
+            "description": "The API operation this edge calls: its OpenAPI operationId, or \"METHOD /path\" when it has none; for a GraphQL spec, the root field (\"Mutation.placeOrder\", or \"placeOrder\" when only one root has it); for a .proto, the method (\"OrderService/PlaceOrder\"); for an AsyncAPI spec, the operation id, or \"SEND <channel>\" / \"RECEIVE <channel>\"; for MCP tools, the tool name; for an A2A agent card, the skill id. With several specs, prefix the spec name: \"users#getUser\". Its label defaults to METHOD /path (GraphQL: \"mutation placeOrder\")",
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "poll": {
+            "description": "The call repeats on an interval until a condition stops it: a job status poll, a long-running operation",
+            "type": "object",
+            "properties": {
+              "every": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d+)?(ms|s|m|h)$",
+                "description": "How often it repeats: \"500ms\", \"2s\", \"1m\""
+              },
+              "until": {
+                "description": "What ends the polling: a response status, or a body field reaching a value",
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "description": "the response status that stops it: \"200\", \"303\"",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "field": {
+                    "description": "a field of the response body, dotted for nested ones: \"status\", \"job.state\"",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "equals": {
+                    "description": "the value of `field` that stops it: \"done\"",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "attempts": {
+                "description": "How many requests playback shows (default 3)",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 6
+              }
+            },
+            "required": [
+              "every"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -848,7 +903,7 @@
       }
     },
     "api": {
-      "description": "The API spec (OpenAPI, GraphQL or .proto), or several by name, that the edges' operations come from",
+      "description": "The API spec (OpenAPI, AsyncAPI, GraphQL, .proto, MCP tools or an A2A agent card), or several by name, that the edges' operations come from",
       "anyOf": [
         {
           "type": "object",
@@ -857,7 +912,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON) or a .proto file (with its imports), relative to map.json"
+              "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), an AsyncAPI 2.x or 3.0 file (WebSocket, SSE and other channels), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON), a .proto file (with its imports), an MCP server tools/list result saved as JSON, or an A2A agent card (agent.json), relative to map.json"
             }
           },
           "required": [
@@ -878,7 +933,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON) or a .proto file (with its imports), relative to map.json"
+                "description": "An OpenAPI 3.x or Swagger 2.0 file (YAML or JSON), an AsyncAPI 2.x or 3.0 file (WebSocket, SSE and other channels), a GraphQL schema (.graphql, .gql or .graphqls SDL, or introspection JSON), a .proto file (with its imports), an MCP server tools/list result saved as JSON, or an A2A agent card (agent.json), relative to map.json"
               }
             },
             "required": [

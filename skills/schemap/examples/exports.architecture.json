@@ -1,0 +1,49 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Report exports",
+  "subtitle": "The dashboard starts an export, polls it until it is ready, then downloads the file",
+  "direction": "RIGHT",
+  "api": { "spec": "exports.openapi.yaml" },
+  "groups": [{ "id": "backend", "label": "Backend" }],
+  "nodes": [
+    { "id": "web", "type": "client", "card": { "title": "Dashboard", "subtitle": "React" } },
+    { "id": "api", "type": "service", "group": "backend", "card": { "title": "Exports API", "subtitle": "Go" } },
+    { "id": "jobs", "type": "queue", "group": "backend", "card": { "title": "Export jobs", "subtitle": "SQS" } },
+    {
+      "id": "worker",
+      "type": "service",
+      "group": "backend",
+      "card": { "title": "Export worker", "subtitle": "Go, renders CSV and XLSX" }
+    },
+    {
+      "id": "files",
+      "type": "storage",
+      "group": "backend",
+      "card": { "title": "Exports bucket", "subtitle": "S3, signed URLs" }
+    }
+  ],
+  "edges": [
+    { "id": "start", "from": "web", "to": "api", "operation": "startExport", "tone": "main" },
+    { "id": "enqueue", "from": "api", "to": "jobs", "label": "export.requested", "kind": "async" },
+    { "id": "consume", "from": "jobs", "to": "worker", "kind": "async" },
+    { "id": "write", "from": "worker", "to": "files", "label": "put file" },
+    {
+      "id": "check",
+      "from": "web",
+      "to": "api",
+      "operation": "getExport",
+      "poll": { "every": "2s", "until": { "field": "state", "equals": "ready" }, "attempts": 3 },
+      "tone": "main"
+    },
+    { "id": "download", "from": "web", "to": "files", "label": "GET signed URL", "tone": "main" }
+  ],
+  "flows": [
+    {
+      "id": "export",
+      "label": "Export a report",
+      "edges": ["start", "enqueue", "consume", "write", "check", "download"],
+      "outcome": { "status": "success", "label": "monthly-revenue.xlsx downloaded" }
+    }
+  ]
+}

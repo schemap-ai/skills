@@ -1,0 +1,117 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Realtime chat",
+  "subtitle": "Messages over a WebSocket, presence over server-sent events, both linked to one AsyncAPI spec",
+  "direction": "RIGHT",
+  "api": {
+    "spec": "chat.asyncapi.yaml"
+  },
+  "groups": [
+    {
+      "id": "backend",
+      "label": "Backend"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "type": "client",
+      "card": {
+        "title": "Chat app",
+        "subtitle": "React, one socket per tab"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "service",
+      "group": "backend",
+      "card": {
+        "title": "Realtime gateway",
+        "subtitle": "Node, ws"
+      }
+    },
+    {
+      "id": "bus",
+      "type": "queue",
+      "group": "backend",
+      "card": {
+        "title": "Room bus",
+        "subtitle": "Redis pub/sub"
+      }
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "group": "backend",
+      "card": {
+        "title": "Messages",
+        "subtitle": "Postgres 16"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "post",
+      "from": "web",
+      "to": "gateway",
+      "operation": "postMessage",
+      "tone": "main"
+    },
+    {
+      "id": "save",
+      "from": "gateway",
+      "to": "store",
+      "label": "insert message"
+    },
+    {
+      "id": "publish",
+      "from": "gateway",
+      "to": "bus",
+      "label": "publish room:general",
+      "kind": "async"
+    },
+    {
+      "id": "fanout",
+      "from": "bus",
+      "to": "gateway",
+      "label": "deliver to subscribers",
+      "kind": "return"
+    },
+    {
+      "id": "posted",
+      "from": "gateway",
+      "to": "web",
+      "operation": "messagePosted",
+      "kind": "return",
+      "tone": "main"
+    },
+    {
+      "id": "presence",
+      "from": "gateway",
+      "to": "web",
+      "operation": "presenceChanged",
+      "kind": "return"
+    }
+  ],
+  "flows": [
+    {
+      "id": "post",
+      "label": "Post a message",
+      "edges": ["post", "save", "publish", "fanout", "posted"],
+      "outcome": {
+        "status": "success",
+        "label": "Everyone in #general sees it"
+      }
+    },
+    {
+      "id": "presence",
+      "label": "Presence feed",
+      "edges": ["presence"],
+      "outcome": {
+        "status": "success",
+        "label": "Online list stays current"
+      }
+    }
+  ]
+}

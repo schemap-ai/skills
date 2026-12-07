@@ -1,0 +1,64 @@
+{
+  "serverInfo": { "name": "travel-data", "version": "0.9.1" },
+  "tools": [
+    {
+      "name": "search_stays",
+      "title": "Search stays",
+      "description": "Finds places to stay in a city for a date range, cheapest first.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["city", "checkIn", "nights"],
+        "properties": {
+          "city": { "type": "string", "example": "Lisbon" },
+          "checkIn": { "type": "string", "format": "date" },
+          "nights": { "type": "integer", "minimum": 1, "example": 3 },
+          "maxPrice": { "type": "number", "description": "Per night, in EUR" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["stays"],
+        "properties": {
+          "stays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "pricePerNight"],
+              "properties": {
+                "name": { "type": "string", "example": "Casa do Largo" },
+                "pricePerNight": { "type": "number", "example": 96 }
+              }
+            }
+          }
+        }
+      },
+      "annotations": { "readOnlyHint": true, "openWorldHint": true }
+    },
+    {
+      "name": "get_weather",
+      "title": "Weather forecast",
+      "description": "Daily forecast for a city.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["city"],
+        "properties": { "city": { "type": "string", "example": "Lisbon" } }
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "hold_booking",
+      "title": "Hold a booking",
+      "description": "Holds a stay for 24 hours without paying.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["stay", "checkIn", "nights"],
+        "properties": {
+          "stay": { "type": "string", "example": "Casa do Largo" },
+          "checkIn": { "type": "string", "format": "date" },
+          "nights": { "type": "integer", "example": 3 }
+        }
+      },
+      "annotations": { "destructiveHint": false, "idempotentHint": true }
+    }
+  ]
+}

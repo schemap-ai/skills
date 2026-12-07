@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: Exports
+  version: 1.4.0
+servers:
+  - url: https://api.example.com/v1
+paths:
+  /exports:
+    post:
+      operationId: startExport
+      summary: Start a report export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [report, format]
+              properties:
+                report: { type: string, example: monthly-revenue }
+                format: { type: string, enum: [csv, xlsx] }
+      responses:
+        "202":
+          description: Export queued
+          content:
+            application/json:
+              example: { id: exp_51Kz, state: queued }
+  /exports/{id}:
+    get:
+      operationId: getExport
+      summary: Check an export
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: exp_51Kz
+      responses:
+        "200":
+          description: The export and its state
+          content:
+            application/json:
+              example:
+                id: exp_51Kz
+                state: running
+                progress: 40
+                url: null
+        "404":
+          description: No such export

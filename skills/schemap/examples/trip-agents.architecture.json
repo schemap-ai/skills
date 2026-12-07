@@ -1,0 +1,51 @@
+{
+  "$schema": "../references/schemap.schema.json",
+  "kind": "architecture",
+  "title": "Trip agents",
+  "subtitle": "A concierge agent hands planning to another agent over A2A; the planner calls travel tools over MCP",
+  "direction": "RIGHT",
+  "api": {
+    "planner": { "spec": "agents/planner.agent.json" },
+    "travel": { "spec": "agents/travel.tools.json" }
+  },
+  "groups": [{ "id": "agents", "label": "Agents" }, { "id": "tools", "label": "MCP servers" }],
+  "nodes": [
+    { "id": "user", "type": "client", "card": { "title": "Chat", "subtitle": "Web app" } },
+    {
+      "id": "concierge",
+      "type": "service",
+      "group": "agents",
+      "card": { "title": "Concierge", "subtitle": "Talks to the traveller" }
+    },
+    {
+      "id": "planner",
+      "type": "service",
+      "group": "agents",
+      "card": { "title": "Trip planner", "subtitle": "A2A agent" }
+    },
+    {
+      "id": "travel",
+      "type": "service",
+      "group": "tools",
+      "card": { "title": "travel-data", "subtitle": "MCP server, stdio" }
+    },
+    { "id": "llm", "type": "external", "card": { "title": "Model API", "subtitle": "LLM calls" } }
+  ],
+  "edges": [
+    { "id": "ask", "from": "user", "to": "concierge", "label": "trip request", "tone": "main" },
+    { "id": "delegate", "from": "concierge", "to": "planner", "operation": "planner#create-plan", "tone": "main" },
+    { "id": "stays", "from": "planner", "to": "travel", "operation": "travel#search_stays" },
+    { "id": "weather", "from": "planner", "to": "travel", "operation": "travel#get_weather" },
+    { "id": "think", "from": "planner", "to": "llm", "label": "draft itinerary" },
+    { "id": "hold", "from": "planner", "to": "travel", "operation": "travel#hold_booking" },
+    { "id": "answer", "from": "concierge", "to": "user", "label": "plan, streamed", "kind": "return" }
+  ],
+  "flows": [
+    {
+      "id": "plan",
+      "label": "Plan a trip",
+      "edges": ["ask", "delegate", "stays", "weather", "think", "hold", "answer"],
+      "outcome": { "status": "success", "label": "3-day Lisbon plan, stay held" }
+    }
+  ]
+}
