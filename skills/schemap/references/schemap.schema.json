@@ -1,5 +1,5 @@
 {
-  "$id": "https://unpkg.com/@schemap/cli/dist/schemap.schema.json",
+  "$id": "https://schemap.marlonmartin.com/schema.json",
   "title": "schemap map",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

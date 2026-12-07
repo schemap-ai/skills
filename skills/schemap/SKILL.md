@@ -2,8 +2,9 @@
 
 name: schemap
 description: Map any system as an interactive diagram (architecture, data flow, workflow, lifecycle, sequence, knowledge graph or mind map) delivered as one offline HTML file plus a static SVG ready to embed in markdown. Use when the user asks to map, diagram, visualize or explain a codebase, its services, infrastructure, dependencies, data pipeline, process, runbook, release flow, state machine, request sequence, knowledge base, concept map or topic outline, to put such a map in a README, doc or PR, or to update an existing map.
+license: MIT
 metadata:
-version: "0.1.0"
+version: "1.0.0"
 ---
 
 # schemap
